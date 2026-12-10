@@ -776,6 +776,7 @@ return (
                     formations={Object.keys(FORMATIONS)}
                 />
                 <PlayerInspector
+                    isPlaying={isPlaying}
                     homeKit={homeKits}
                     onChangeHomeKit={setHomeKits}
                     oppKit={oppKits}
