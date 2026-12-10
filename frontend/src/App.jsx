@@ -105,6 +105,86 @@ export default function App(){
     const [ballPosition, setBallPosition] = useState({x: 525, y: 340});
     const [isDraggingBall, setIsDraggingBall] = useState(false);
 
+    // Tactical Replay Studio State
+    const [keyframes, setKeyframes] = useState([]);
+    const [currentTime, setCurrentTime] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [playDirection, setPlayDirection] = useState(1); // 1 = forward, -1 = rewind
+    const [playbackSpeed, setPlaybackSpeed] = useState(1);
+
+    // Updates players, opposition, and ball positions for any decimal timestamp
+    function applyFrameAtTime(timeVal, framesList) {
+    if (!framesList || framesList.length === 0) return;
+
+    const maxIdx = framesList.length - 1;
+    const clamped = Math.max(0, Math.min(maxIdx, timeVal));
+    const idxA = Math.floor(clamped);
+    const idxB = Math.min(maxIdx, idxA + 1);
+    const t = clamped - idxA;
+
+    const frameA = framesList[idxA];
+    const frameB = framesList[idxB];
+
+    setPlayers((prev) =>
+        prev.map((p, i) => ({
+        ...p,
+        x: lerp(frameA.players[i].x, frameB.players[i].x, t),
+        y: lerp(frameA.players[i].y, frameB.players[i].y, t),
+        }))
+    );
+
+    setOppPlayers((prev) =>
+        prev.map((p, i) => ({
+        ...p,
+        x: lerp(frameA.oppPlayers[i].x, frameB.oppPlayers[i].x, t),
+        y: lerp(frameA.oppPlayers[i].y, frameB.oppPlayers[i].y, t),
+        }))
+    );
+
+    setBallPosition({
+        x: lerp(frameA.ball.x, frameB.ball.x, t),
+        y: lerp(frameA.ball.y, frameB.ball.y, t),
+    });
+    }
+
+    // 60fps Playback & Rewind Animation Loop
+    useEffect(() => {
+    if (!isPlaying || keyframes.length < 2) return;
+
+    let animationFrameId;
+    let lastTimestamp = performance.now();
+
+    const tick = (now) => {
+        const deltaSeconds = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+
+        setCurrentTime((prevTime) => {
+        const nextTime = prevTime + deltaSeconds * playbackSpeed * playDirection;
+        const maxTime = keyframes.length - 1;
+
+        if (playDirection === 1 && nextTime >= maxTime) {
+            setIsPlaying(false);
+            applyFrameAtTime(maxTime, keyframes);
+            return maxTime;
+        }
+        if (playDirection === -1 && nextTime <= 0) {
+            setIsPlaying(false);
+            applyFrameAtTime(0, keyframes);
+            return 0;
+        }
+
+        applyFrameAtTime(nextTime, keyframes);
+        return nextTime;
+        });
+
+        animationFrameId = requestAnimationFrame(tick);
+    };
+
+    animationFrameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animationFrameId);
+    }, [isPlaying, playbackSpeed, playDirection, keyframes]);
+
+
 
     function toggleOverlay(key){
         setOverlays((prev) => ({...prev, [key]: !prev[key]}));
