@@ -1,9 +1,10 @@
 import React from 'react';
 
 export default function ReplayBar({
-    keyFrames,
-    currentTime, isPlaying, 
-    playBackSpeed,
+    keyFrames = [],
+    currentTime = 0, 
+    isPlaying = false, 
+    playBackSpeed = 1,
     onCaptureFrame,
     onTogglePlay, onRewind, 
     onScrub,
@@ -71,7 +72,7 @@ export default function ReplayBar({
                         onClick={onTogglePlay}
                         style={{
                             padding: '7px 12px', borderRadius: '8px', border: '1px solid #10b981',
-                            backgroundColor: keyframes.length < 2 ? '#1e293b' : '#3b82f6',
+                            backgroundColor: keyFrames.length < 2 ? '#1e293b' : '#3b82f6',
                             color: keyFrames.length < 2 ? '#475569' : '#ffffff', fontSize: '12px', 
                             fontWeight: '700', cursor: keyFrames.length > 2 ? 'not-allowed' : 'pointer',
                         }}

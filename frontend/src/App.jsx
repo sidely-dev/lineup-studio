@@ -1,10 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Pitch from './components/Pitch.jsx';
 import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
 import TacticalTools from './components/TacticalTools.jsx';
 import PlayerInspector from './components/PlayerInspector.jsx';
-import React, { useState, useRef, useEffect } from 'react';
+
 import ReplayBar from './components/ReplayBar.jsx';
 import { KIT_PRESETS } from './data/kits.js';
 import {  calculateDelaunayTriangles, findOpenSpace } from './utils/geometry.js';
