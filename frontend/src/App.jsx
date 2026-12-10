@@ -405,6 +405,45 @@ export default function App(){
 
     }
 
+    function handleCaptureFrame() {
+    const snapshot = {
+        players: players.map((p) => ({ x: p.x, y: p.y })),
+        oppPlayers: oppPlayers.map((p) => ({ x: p.x, y: p.y })),
+        ball: { x: ballPosition.x, y: ballPosition.y },
+    };
+    setKeyframes((prev) => {
+        const updated = [...prev, snapshot];
+        setCurrentTime(updated.length - 1);
+        return updated;
+    });
+    }
+
+    function handleTogglePlay() {
+    if (currentTime >= keyframes.length - 1) {
+        setCurrentTime(0);
+        applyFrameAtTime(0, keyframes);
+    }
+    setPlayDirection(1);
+    setIsPlaying((prev) => !prev);
+    }
+
+    function handleRewind() {
+    if (currentTime <= 0) {
+        const end = keyframes.length - 1;
+        setCurrentTime(end);
+        applyFrameAtTime(end, keyframes);
+    }
+    setPlayDirection(-1);
+    setIsPlaying(true);
+    }
+
+    function handleScrub(newTime) {
+    setIsPlaying(false);
+    setCurrentTime(newTime);
+    applyFrameAtTime(newTime, keyframes);
+    }
+
+
 return (
     <div className="studio-shell">
         {/* 1. TOP STUDIO HEADER BAR */}
