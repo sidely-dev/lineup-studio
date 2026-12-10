@@ -5,6 +5,8 @@ export default function PlayerToken({
   name,
   x,
   y,
+  color = '#d32f2f',
+  isPlaying,
   kit = {
     primary: '#dc2626',
     secondary: '#ffffff',
@@ -34,7 +36,7 @@ export default function PlayerToken({
       onClick={onClick}
       style={{
         cursor: isDragging ? 'grabbing' : 'grab',
-        transition: isDragging ? 'none' : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: isDragging || isPlaying ? 'none' : 'transform 0.4s ease-in-out',
       }}
     >
       <defs>
