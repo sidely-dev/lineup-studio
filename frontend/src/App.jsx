@@ -744,6 +744,28 @@ return (
                         )}
                     
                 </Pitch>
+                <ReplayBar
+                     keyframes={keyframes}
+                        currentTime={currentTime}
+                        isPlaying={isPlaying}
+                        playbackSpeed={playbackSpeed}
+                        onCaptureFrame={handleCaptureFrame}
+                        onTogglePlay={handleTogglePlay}
+                        onRewind={handleRewind}
+                        onScrub={handleScrub}
+                        onChangeSpeed={setPlaybackSpeed}
+                        onClearFrames={() => {
+                            setIsPlaying(false);
+                            setKeyframes([]);
+                            setCurrentTime(0);
+                        }}
+                
+                />
+        
+                                       
+                
+                               
+            
             </section>
 
             {/* RIGHT CARD: TACTICAL CONTROLS */}
