@@ -4,6 +4,8 @@ import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
 import TacticalTools from './components/TacticalTools.jsx';
 import PlayerInspector from './components/PlayerInspector.jsx';
+import React, { useState, useRef, useEffect } from 'react';
+import ReplayBar from './components/ReplayBar.jsx';
 import { KIT_PRESETS } from './data/kits.js';
 import {  calculateDelaunayTriangles, findOpenSpace } from './utils/geometry.js';
 import { FORMATIONS } from './data/formations.js';
@@ -60,6 +62,10 @@ function applyFormation(squad, formationName, isAway = false){
 }
 
 
+// Smoothly blends coordinates between two captured keyframes (t goes from 0.0 to 1.0)
+function lerp(start, end, t) {
+  return start + (end - start) * t;
+}
 
 
 export default function App(){
