@@ -793,7 +793,7 @@ return (
                         onRewind={handleRewind}
                         onScrub={handleScrub}
                         onChangeSpeed={setPlaybackSpeed}
-                        onClearFrames={() => {
+                            onClearFrames={() => {
                             setIsPlaying(false);
                             setKeyframes([]);
                             setCurrentTime(0);
