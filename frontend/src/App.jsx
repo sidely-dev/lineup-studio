@@ -62,7 +62,7 @@ function applyFormation(squad, formationName, isAway = false){
 }
 
 
-// Smoothly blends coordinates between two captured keyframes (t goes from 0.0 to 1.0)
+// Smoothly blends coordinates between two captured keyFrames (t goes from 0.0 to 1.0)
 function lerp(start, end, t) {
   return start + (end - start) * t;
 }
@@ -106,11 +106,11 @@ export default function App(){
     const [isDraggingBall, setIsDraggingBall] = useState(false);
 
     // Tactical Replay Studio State
-    const [keyframes, setKeyframes] = useState([]);
+    const [keyFrames, setkeyFrames] = useState([]);
     const [currentTime, setCurrentTime] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const [playDirection, setPlayDirection] = useState(1); // 1 = forward, -1 = rewind
-    const [playbackSpeed, setPlaybackSpeed] = useState(1);
+    const [playBackSpeed, setplayBackSpeed] = useState(1);
 
     // Updates players, opposition, and ball positions for any decimal timestamp
     function applyFrameAtTime(timeVal, framesList) {
@@ -149,7 +149,7 @@ export default function App(){
 
     // 60fps Playback & Rewind Animation Loop
     useEffect(() => {
-    if (!isPlaying || keyframes.length < 2) return;
+    if (!isPlaying || keyFrames.length < 2) return;
 
     let animationFrameId;
     let lastTimestamp = performance.now();
@@ -159,21 +159,21 @@ export default function App(){
         lastTimestamp = now;
 
         setCurrentTime((prevTime) => {
-        const nextTime = prevTime + deltaSeconds * playbackSpeed * playDirection;
-        const maxTime = keyframes.length - 1;
+        const nextTime = prevTime + deltaSeconds * playBackSpeed * playDirection;
+        const maxTime = keyFrames.length - 1;
 
         if (playDirection === 1 && nextTime >= maxTime) {
             setIsPlaying(false);
-            applyFrameAtTime(maxTime, keyframes);
+            applyFrameAtTime(maxTime, keyFrames);
             return maxTime;
         }
         if (playDirection === -1 && nextTime <= 0) {
             setIsPlaying(false);
-            applyFrameAtTime(0, keyframes);
+            applyFrameAtTime(0, keyFrames);
             return 0;
         }
 
-        applyFrameAtTime(nextTime, keyframes);
+        applyFrameAtTime(nextTime, keyFrames);
         return nextTime;
         });
 
@@ -182,7 +182,7 @@ export default function App(){
 
     animationFrameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animationFrameId);
-    }, [isPlaying, playbackSpeed, playDirection, keyframes]);
+    }, [isPlaying, playBackSpeed, playDirection, keyFrames]);
 
 
 
@@ -411,7 +411,7 @@ export default function App(){
         oppPlayers: oppPlayers.map((p) => ({ x: p.x, y: p.y })),
         ball: { x: ballPosition.x, y: ballPosition.y },
     };
-    setKeyframes((prev) => {
+    setkeyFrames((prev) => {
         const updated = [...prev, snapshot];
         setCurrentTime(updated.length - 1);
         return updated;
@@ -419,9 +419,9 @@ export default function App(){
     }
 
     function handleTogglePlay() {
-    if (currentTime >= keyframes.length - 1) {
+    if (currentTime >= keyFrames.length - 1) {
         setCurrentTime(0);
-        applyFrameAtTime(0, keyframes);
+        applyFrameAtTime(0, keyFrames);
     }
     setPlayDirection(1);
     setIsPlaying((prev) => !prev);
@@ -429,9 +429,9 @@ export default function App(){
 
     function handleRewind() {
     if (currentTime <= 0) {
-        const end = keyframes.length - 1;
+        const end = keyFrames.length - 1;
         setCurrentTime(end);
-        applyFrameAtTime(end, keyframes);
+        applyFrameAtTime(end, keyFrames);
     }
     setPlayDirection(-1);
     setIsPlaying(true);
@@ -440,7 +440,7 @@ export default function App(){
     function handleScrub(newTime) {
     setIsPlaying(false);
     setCurrentTime(newTime);
-    applyFrameAtTime(newTime, keyframes);
+    applyFrameAtTime(newTime, keyFrames);
     }
 
 
@@ -784,18 +784,18 @@ return (
                     
                 </Pitch>
                 <ReplayBar
-                     keyframes={keyframes}
+                     keyFrames={keyFrames}
                         currentTime={currentTime}
                         isPlaying={isPlaying}
-                        playbackSpeed={playbackSpeed}
+                        playBackSpeed={playBackSpeed}
                         onCaptureFrame={handleCaptureFrame}
                         onTogglePlay={handleTogglePlay}
                         onRewind={handleRewind}
                         onScrub={handleScrub}
-                        onChangeSpeed={setPlaybackSpeed}
-                            onClearFrames={() => {
+                        onChangeSpeed={setplayBackSpeed}
+                            onClearFrame={() => {
                             setIsPlaying(false);
-                            setKeyframes([]);
+                            setkeyFrames([]);
                             setCurrentTime(0);
                         }}
                 
