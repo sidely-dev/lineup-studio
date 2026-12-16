@@ -4,7 +4,7 @@ import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
 import TacticalTools from './components/TacticalTools.jsx';
 import PlayerInspector from './components/PlayerInspector.jsx';
-import { exportPitchAsPng } from './utils/exportBoard.js';
+import { exportPitchAsPng } from './utils/exportImage.js';
 
 import ReplayBar from './components/ReplayBar.jsx';
 import { KIT_PRESETS } from './data/kits.js';
@@ -454,6 +454,7 @@ return (
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '14px 20px',
             }}
         >
+
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div
                     style={{
@@ -483,6 +484,24 @@ return (
                 >
                     Active Shape: {selectedFormation}
                 </span>
+                <button
+                    type="button"
+                    onClick={() =>
+                        exportPitchAsPng(svgRef.current, `lineup-${selectedFormation}.png`)
+                    }
+                    style={{
+                        padding: '7px 14px',
+                        borderRadius: '8px',
+                        border: '1px solid #10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        color: '#34d399',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                    }}
+                    >
+                    ↓ Export PNG
+                    </button>
 
                 <button
                     type="button"
