@@ -4,6 +4,7 @@ import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
 import TacticalTools from './components/TacticalTools.jsx';
 import PlayerInspector from './components/PlayerInspector.jsx';
+import { exportPitchAsPng } from './utils/exportBoard.js';
 
 import ReplayBar from './components/ReplayBar.jsx';
 import { KIT_PRESETS } from './data/kits.js';
