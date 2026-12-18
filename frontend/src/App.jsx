@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+
 import Pitch from './components/Pitch.jsx';
 import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
