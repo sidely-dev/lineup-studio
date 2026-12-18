@@ -361,6 +361,25 @@ return (
 
                 <button
                     type="button"
+                    onClick={() =>
+                        exportPitchAsPng(svgRef.current, `lineup-${selectedFormation}.png`)
+                    }
+                    style={{
+                        padding: '7px 14px',
+                        borderRadius: '8px',
+                        border: '1px solid #10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        color: '#34d399',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                    }}
+                    >
+                    ↓ Export PNG
+                </button>
+
+                <button
+                    type="button"
                     onClick={() => {setBallPosition({ x: 525, y: 340 }); handleFormationChange(selectedFormation); handleOppFormationChange(oppFormation);}}
                     style={{
                         padding: '7px 14px', borderRadius: '8px', border: '1px solid #334155', backgroundColor: '#0f172a',
