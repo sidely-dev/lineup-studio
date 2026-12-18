@@ -30,7 +30,7 @@ export default function ReplayBar({
                         Tactical Replay Studio
                     </span>
                     <span
-                        styel={{
+                        style={{
                             fontSize: '11px', padding: '2px 8px', borderRadius: '99px', backgroundColor: '#0f172a',
                             borderRadius: '1px solid #334155',color: '#94a3b8',
                         }}
