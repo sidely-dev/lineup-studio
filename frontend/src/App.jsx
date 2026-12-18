@@ -4,7 +4,7 @@ import PlayerToken from './components/PlayerToken.jsx';
 import FormationSelector  from './components/FormationSelector.jsx';
 import TacticalTools from './components/TacticalTools.jsx';
 import PlayerInspector from './components/PlayerInspector.jsx';
-import { exportPitchAsPng } from './components/exportImage.js';
+import { exportPitchAsPng } from './utils/exportImage.js';
 import { KIT_PRESETS } from './data/kits.js';
 import {  calculateDelaunayTriangles, findOpenSpace } from './utils/geometry.js';
 import { FORMATIONS } from './data/formations.js';

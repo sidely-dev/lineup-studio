@@ -48,3 +48,16 @@ Use code with caution.
 cd frontend
 npm run dev
 Use code with caution.
+
+
+1. Stage and commit any leftover changes shown by git status -sb:
+powershell
+
+git add .
+git commit -m "chore: sync this week's lineup-studio progress"
+
+3. Fetch remote state and push whichever branch you are currently on:
+powershell
+
+git fetch origin
+git push -u origin HEAD
