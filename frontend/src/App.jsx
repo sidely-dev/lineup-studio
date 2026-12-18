@@ -8,6 +8,8 @@ import { exportPitchAsPng } from './utils/exportImage.js';
 import { KIT_PRESETS } from './data/kits.js';
 import {  calculateDelaunayTriangles, findOpenSpace } from './utils/geometry.js';
 import { FORMATIONS } from './data/formations.js';
+import React, { useState, useRef, useEffect } from 'react';
+import ReplayBar from './components/ReplayBar.jsx';
 import './index.css';
 
 
@@ -41,6 +43,11 @@ const oppositionBaseSquad = [
   { id: 110, number: 9, name: 'Endrick', color: '#2563eb' },
   { id: 111, number: 7, name: 'Vini Jr', color: '#2563eb' },
 ];
+
+// Smoothly blends coordinates between two captured keyframes (t goes from 0.0 to 1.0)
+function lerp(start, end, t) {
+  return start + (end - start) * t;
+}
 
 
 //Function that attaches formation coordinates to all players
@@ -99,6 +106,87 @@ export default function App(){
     //Draggable Ball
     const [ballPosition, setBallPosition] = useState({x: 525, y: 340});
     const [isDraggingBall, setIsDraggingBall] = useState(false);
+
+
+
+    // Tactical Replay Studio State
+    const [keyframes, setKeyframes] = useState([]);
+    const [currentTime, setCurrentTime] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [playDirection, setPlayDirection] = useState(1); // 1 = forward, -1 = rewind
+    const [playbackSpeed, setPlaybackSpeed] = useState(1);
+
+    // Updates players, opposition, and ball positions for any decimal timestamp
+    function applyFrameAtTime(timeVal, framesList) {
+    if (!framesList || framesList.length === 0) return;
+
+    const maxIdx = framesList.length - 1;
+    const clamped = Math.max(0, Math.min(maxIdx, timeVal));
+    const idxA = Math.floor(clamped);
+    const idxB = Math.min(maxIdx, idxA + 1);
+    const t = clamped - idxA;
+
+    const frameA = framesList[idxA];
+    const frameB = framesList[idxB];
+
+    setPlayers((prev) =>
+        prev.map((p, i) => ({
+        ...p,
+        x: lerp(frameA.players[i].x, frameB.players[i].x, t),
+        y: lerp(frameA.players[i].y, frameB.players[i].y, t),
+        }))
+    );
+
+    setOppPlayers((prev) =>
+        prev.map((p, i) => ({
+        ...p,
+        x: lerp(frameA.oppPlayers[i].x, frameB.oppPlayers[i].x, t),
+        y: lerp(frameA.oppPlayers[i].y, frameB.oppPlayers[i].y, t),
+        }))
+    );
+
+    setBallPosition({
+        x: lerp(frameA.ball.x, frameB.ball.x, t),
+        y: lerp(frameA.ball.y, frameB.ball.y, t),
+    });
+    }
+
+    // 60fps Playback & Rewind Animation Loop
+    useEffect(() => {
+    if (!isPlaying || keyframes.length < 2) return;
+
+    let animationFrameId;
+    let lastTimestamp = performance.now();
+
+    const tick = (now) => {
+        const deltaSeconds = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+
+        setCurrentTime((prevTime) => {
+        const nextTime = prevTime + deltaSeconds * playbackSpeed * playDirection;
+        const maxTime = keyframes.length - 1;
+
+        if (playDirection === 1 && nextTime >= maxTime) {
+            setIsPlaying(false);
+            applyFrameAtTime(maxTime, keyframes);
+            return maxTime;
+        }
+        if (playDirection === -1 && nextTime <= 0) {
+            setIsPlaying(false);
+            applyFrameAtTime(0, keyframes);
+            return 0;
+        }
+
+        applyFrameAtTime(nextTime, keyframes);
+        return nextTime;
+        });
+
+        animationFrameId = requestAnimationFrame(tick);
+    };
+
+    animationFrameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animationFrameId);
+    }, [isPlaying, playbackSpeed, playDirection, keyframes]);
 
 
     function toggleOverlay(key){
@@ -319,6 +407,45 @@ export default function App(){
         }
 
     }
+
+    function handleCaptureFrame() {
+    const snapshot = {
+        players: players.map((p) => ({ x: p.x, y: p.y })),
+        oppPlayers: oppPlayers.map((p) => ({ x: p.x, y: p.y })),
+        ball: { x: ballPosition.x, y: ballPosition.y },
+    };
+    setKeyframes((prev) => {
+        const updated = [...prev, snapshot];
+        setCurrentTime(updated.length - 1);
+        return updated;
+    });
+    }
+
+    function handleTogglePlay() {
+    if (currentTime >= keyframes.length - 1) {
+        setCurrentTime(0);
+        applyFrameAtTime(0, keyframes);
+    }
+    setPlayDirection(1);
+    setIsPlaying((prev) => !prev);
+    }
+
+    function handleRewind() {
+    if (currentTime <= 0) {
+        const end = keyframes.length - 1;
+        setCurrentTime(end);
+        applyFrameAtTime(end, keyframes);
+    }
+    setPlayDirection(-1);
+    setIsPlaying(true);
+    }
+
+    function handleScrub(newTime) {
+    setIsPlaying(false);
+    setCurrentTime(newTime);
+    applyFrameAtTime(newTime, keyframes);
+    }
+
 
 return (
     <div className="studio-shell">
@@ -678,6 +805,9 @@ return (
                         )}
                     
                 </Pitch>
+                <ReplayBar>
+
+                </ReplayBar>
             </section>
 
             {/* RIGHT CARD: TACTICAL CONTROLS */}
@@ -691,10 +821,27 @@ return (
                     homeKit={homeKits}
                     onChangeHomeKit={setHomeKits}
                     oppKit={oppKits}
+                    isPlaying={isPlaying}
                     onChangeOppKit={setOppKits}
                     selectedPlayer={selectedPlayer}
                     onUpdatePlayer={handleUpdatePlayer}
                     onClosePlayer={() => setSelectedPlayerId(null)}
+                />
+                <ReplayBar
+                    keyframes={keyframes}
+                    currentTime={currentTime}
+                    isPlaying={isPlaying}
+                    playbackSpeed={playbackSpeed}
+                    onCaptureFrame={handleCaptureFrame}
+                    onTogglePlay={handleTogglePlay}
+                    onRewind={handleRewind}
+                    onScrub={handleScrub}
+                    onChangeSpeed={setPlaybackSpeed}
+                    onClearFrames={() => {
+                        setIsPlaying(false);
+                        setKeyframes([]);
+                        setCurrentTime(0);
+                }}
                 />
 
                 <TacticalTools
