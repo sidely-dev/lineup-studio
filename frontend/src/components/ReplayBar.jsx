@@ -1,13 +1,17 @@
 import React from 'react';
 
 export default function ReplayBar({
-    keyFrames,
-    currentTime, isPlaying, 
-    playBackSpeed,
+    keyframes = [],
+    currentTime = 0,
+    isPlaying = false,
+    playbackSpeed = 1,
     onCaptureFrame,
-    onTogglePlay, onRewind, 
+    onTogglePlay,
+    onRewind,
     onScrub,
-    onChangeSpeed, onClearFrame
+    onChangeSpeed,
+    onClearFrames,
+
 }){
     const maxTime = Math.max(0, keyFrames.length - 1);
 
