@@ -114,7 +114,7 @@ export default function ReplayBar({
                 <span style={{ fontSize: '11px', minWidth: '58px', color: '#94a3b8'}}> 
                     Phase {keyFrames.length === 0 ? 0: Math.floor(currentTime) + 1} / {keyFrames.length}
                 </span>
-
+{/*  */}
                 <input
                     type='range'
                     min={0}
