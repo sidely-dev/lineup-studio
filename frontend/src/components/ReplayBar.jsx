@@ -13,7 +13,7 @@ export default function ReplayBar({
     onClearFrames,
 
 }){
-    const maxTime = Math.max(0, keyFrames.length - 1);
+    const maxTime = Math.max(0, keyframes.length - 1);
 
     return (
 
@@ -36,10 +36,10 @@ export default function ReplayBar({
                     <span
                         style={{
                             fontSize: '11px', padding: '2px 8px', borderRadius: '99px', backgroundColor: '#0f172a',
-                            borderRadius: '1px solid #334155',color: '#94a3b8',
+                            border: '1px solid #334155',color: '#94a3b8',
                         }}
                     >
-                        {keyFrames.length} {keyFrames.length == 1 ? 'Frame' : 'Frames'}
+                        {keyframes.length} {keyframes.length === 1 ? 'Frame' : 'Frames'}
                     </span>
                 </div>
 
@@ -62,9 +62,9 @@ export default function ReplayBar({
                         onClick={onRewind}
                         style={{
                             padding: '7px 12px', borderRadius: '8px', border: '1px solid #10b981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.15)', color: keyFrames.length < 2 ? '#475569' : '#e2e8f0', 
+                            backgroundColor: 'rgba(16, 185, 129, 0.15)', color: keyframes.length < 2 ? '#475569' : '#e2e8f0', 
                             fontSize: '12px', 
-                            fontWeight: '700', cursor: keyFrames.length > 2 ? 'not-allowed' : 'pointer',
+                            fontWeight: '700', cursor: keyframes.length < 2 ? 'not-allowed' : 'pointer',
                         }}
                     >
                         ⏮ Rewind
@@ -76,8 +76,8 @@ export default function ReplayBar({
                         style={{
                             padding: '7px 12px', borderRadius: '8px', border: '1px solid #10b981',
                             backgroundColor: keyframes.length < 2 ? '#1e293b' : '#3b82f6',
-                            color: keyFrames.length < 2 ? '#475569' : '#ffffff', fontSize: '12px', 
-                            fontWeight: '700', cursor: keyFrames.length > 2 ? 'not-allowed' : 'pointer',
+                            color: keyframes.length < 2 ? '#475569' : '#ffffff', fontSize: '12px', 
+                            fontWeight: '700', cursor: keyframes.length < 2 ? 'not-allowed' : 'pointer',
                         }}
                     >
                         {isPlaying ? '⏸ Pause' : '▶ Play'}
@@ -85,7 +85,7 @@ export default function ReplayBar({
 
                     {/*Playback Selector */}
                     <select
-                        value={playBackSpeed}
+                        value={playbackSpeed}
                         onChange={(e) => onChangeSpeed(Number(e.target.value))}
                         style={{
                             padding: '6px 8px', borderRadius: '8px', border: '1px solid #334155', backgroundColor: '#0f172a',
@@ -97,10 +97,10 @@ export default function ReplayBar({
                         <option value={1.5}>1.5x Fast</option>
                     </select>
 
-                    {keyFrames.length > 0 && (
+                    {keyframes.length > 0 && (
                         <button
                             type='button'
-                            onClick={onClearFrame}    
+                            onClick={onClearFrames}    
                             style={{
                                 padding: '7px 10px', borderRadius: '8px', border: '1px solid #475569',
                                 backgroundColor: 'transparent', color: '#94a3b8', fontSize: '12px', cursor: 'pointer' 
@@ -116,7 +116,7 @@ export default function ReplayBar({
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px'}}>
 
                 <span style={{ fontSize: '11px', minWidth: '58px', color: '#94a3b8'}}> 
-                    Phase {keyFrames.length === 0 ? 0: Math.floor(currentTime) + 1} / {keyFrames.length}
+                    Phase {keyframes.length === 0 ? 0: Math.floor(currentTime) + 1} / {keyframes.length}
                 </span>
                 <input
                     type='range'
@@ -124,10 +124,10 @@ export default function ReplayBar({
                     max={maxTime}
                     step={0.01}
                     value={currentTime}
-                    disabled={keyFrames.length < 2}
+                    disabled={keyframes.length < 2}
                     onChange={(e) => onScrub(Number(e.target.value))}
                     style={{
-                        flex: 1, accentColor: '#3b82f6', cursor: keyFrames.length < 2 ? 'not-allowed' : 'pointer',
+                        flex: 1, accentColor: '#3b82f6', cursor: keyframes.length < 2 ? 'not-allowed' : 'pointer',
                     }}
                 />
 
